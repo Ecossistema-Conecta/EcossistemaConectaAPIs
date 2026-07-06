@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Prova Fácil — API de Integração com Parceiros</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <style>
+    body { margin: 0; padding: 0; }
+    #topbar {
+      background: #16324f;
+      color: #fff;
+      font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    #topbar a {
+      color: #cfe3ff;
+      text-decoration: none;
+      margin-left: 16px;
+    }
+    #topbar a:hover { text-decoration: underline; }
+    #topbar strong { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div id="topbar">
+    <strong>Prova Fácil · Documentação de Integração</strong>
+    <div>
+      <a href="./openapi.yaml" download>⬇ OpenAPI (YAML)</a>
+      <a href="./llms.txt" download>⬇ llms.txt (para agentes de IA)</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">Repositório</a>
+    </div>
+  </div>
+
+  <!-- Redoc container -->
+  <redoc spec-url="./openapi.yaml" hide-download-button="false"></redoc>
+  <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>
+</body>
+</html>
