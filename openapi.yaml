@@ -259,8 +259,9 @@ components:
           description: Código de matrícula do candidato.
         email:
           type: string
+          format: email
           maxLength: 100
-          description: Email do candidato.
+          description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
         notification:
           type: boolean
           description: Indica se o candidato deseja receber notificações por email.
@@ -3452,8 +3453,9 @@ paths:
                   description: Código de matrícula do candidato.
                 email:
                   type: string
+                  format: email
                   maxLength: 100
-                  description: Email do candidato.
+                  description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
                 notification:
                   type: boolean
                   description: Indica se o candidato deseja receber notificações por email.
@@ -3594,8 +3596,9 @@ paths:
                   description: Nome abreviado do candidato.
                 email:
                   type: string
+                  format: email
                   maxLength: 100
-                  description: Email do candidato.
+                  description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
                 notification:
                   type: boolean
                 place:
@@ -3679,7 +3682,9 @@ paths:
                   maxLength: 40
                 email:
                   type: string
+                  format: email
                   maxLength: 100
+                  description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
                 notification:
                   type: boolean
                 place:
@@ -3782,8 +3787,9 @@ paths:
                   description: Código de matrícula do candidato.
                 email:
                   type: string
+                  format: email
                   maxLength: 100
-                  description: Email do candidato.
+                  description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
                 notification:
                   type: boolean
                   description: Indica se o candidato deseja receber notificações por email.
@@ -12764,7 +12770,8 @@ paths:
                   description: Código de matrícula do candidato.
                 email:
                   type: string
-                  description: Email do candidato.
+                  format: email
+                  description: Email do candidato. Deve ser único no sistema; não é permitido cadastrar dois candidatos com o mesmo email.
                 notification:
                   type: boolean
                   description: Indica se o candidato deseja receber notificações por email.
