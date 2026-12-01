@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Prova Fácil - API de Integração com Parceiros
-  version: 1.0.14
+  version: 1.1.0
   description: |
     API REST (JSON) para integração de parceiros com a plataforma de gestão de
     avaliação da Starline (Prova Fácil). Migrada da documentação original em
@@ -111,6 +111,20 @@ components:
       in: query
       schema:
         type: string
+    PaginateKeyset:
+      name: paginate
+      in: query
+      schema:
+        type: string
+        enum:
+        - keyset
+      description: Use `keyset` para paginação por cursor (extração completa). Veja a descrição da operação.
+    AfterCursor:
+      name: after
+      in: query
+      schema:
+        type: string
+      description: Chave do último item da página anterior; devolve os itens com chave maior. Use com `paginate=keyset` (o link `next` já o traz).
     KeyPath:
       name: key
       in: path
@@ -3353,7 +3367,32 @@ paths:
       tags:
       - Candidate
       summary: Listar candidatos
+      description: |
+        **Novidade da versão 1.1.0 desta API (disponível a partir da versão 4.4.1.0 do SGP):** paginação por cursor (`paginate=keyset`, `after`, `until`) e total (`count`) em
+        cache na paginação por página. Quem não usar os parâmetros novos não percebe mudança.
+
+        Por padrão a lista é paginada como sempre foi. Para percorrer **todos** os registros (por exemplo, uma extração
+        completa), use a paginação por cursor: envie `paginate=keyset` e, a partir da segunda página, `after` com a chave
+        do último item recebido (ou siga o link `next` devolvido).
+
+        No modo `paginate=keyset` a resposta é um objeto `{"next": ..., "results": [...]}` em vez de uma lista, sem
+        contagem total. `next` traz a URL da próxima página e vem `null` na última. Os itens de `results` têm o mesmo
+        formato descrito abaixo, em ordem crescente de chave. `page_size` vale de 1 a 5000 (padrão 1000). Aplique os
+        demais filtros em todas as páginas.
+
+        Para extrair em paralelo, divida o espaço de chaves em faixas e percorra cada faixa de forma sequencial:
+        `after` abre a faixa (chaves maiores que o valor) e `until` a fecha (chaves menores que o valor). Em chaves
+        no formato UUID, `after=a&until=b` devolve todas as chaves que começam com `a`; as 16 faixas são
+        `after=0&until=1`, `after=1&until=2`, ..., `after=9&until=a`, `after=a&until=b`, ..., `after=e&until=f` e
+        `after=f` (sem `until`). O link `next` mantém `until`. Comece com poucos fluxos em paralelo (4 a 8).
+
+        Na paginação por página (`paginate=true`), o total (`count`) das páginas seguintes à primeira pode estar
+        até 10 minutos desatualizado; a primeira página sempre traz o total atual.
+
+        Exemplo (`page_size=2`): `{"next": "https://nomecliente.provafacilnaweb.com.br/nomecliente/api/v1/tm/rest/candidate/?paginate=keyset&page_size=2&after=b9309fac-1ba0-11e3-bcff-22000a8a0ecd", "results": [...]}`
       parameters:
+      - $ref: '#/components/parameters/PaginateKeyset'
+      - $ref: '#/components/parameters/AfterCursor'
       - $ref: '#/components/parameters/LegacyKey'
       - $ref: '#/components/parameters/LastUpdate'
       - name: name_startswith
@@ -6052,7 +6091,30 @@ paths:
       tags:
       - AcademicXCandidate
       summary: Listar relações Academic x Candidate
+      description: |
+        **Novidade da versão 1.1.0 desta API (disponível a partir da versão 4.4.1.0 do SGP):** paginação por cursor (`paginate=keyset`, `after`, `until`) e total (`count`) em
+        cache na paginação por página. Quem não usar os parâmetros novos não percebe mudança.
+
+        Por padrão a lista é paginada como sempre foi. Para percorrer **todos** os registros (por exemplo, uma extração
+        completa), use a paginação por cursor: envie `paginate=keyset` e, a partir da segunda página, `after` com a chave
+        do último item recebido (ou siga o link `next` devolvido).
+
+        No modo `paginate=keyset` a resposta é um objeto `{"next": ..., "results": [...]}` em vez de uma lista, sem
+        contagem total. `next` traz a URL da próxima página e vem `null` na última. Os itens de `results` têm o mesmo
+        formato descrito abaixo, em ordem crescente de chave. `page_size` vale de 1 a 5000 (padrão 1000). Aplique os
+        demais filtros em todas as páginas.
+
+        Para extrair em paralelo, divida o espaço de chaves em faixas e percorra cada faixa de forma sequencial:
+        `after` abre a faixa (chaves maiores que o valor) e `until` a fecha (chaves menores que o valor). Nesta
+        lista as chaves são numéricas: por exemplo, `after=0&until=1000000` e `after=1000000&until=2000000`. O link `next` mantém `until`. Comece com poucos fluxos em paralelo (4 a 8).
+
+        Na paginação por página (`paginate=true`), o total (`count`) das páginas seguintes à primeira pode estar
+        até 10 minutos desatualizado; a primeira página sempre traz o total atual.
+
+        Exemplo (`page_size=2`): `{"next": "https://nomecliente.provafacilnaweb.com.br/nomecliente/api/v1/str/rest/api/academicxcandidate/?paginate=keyset&page_size=2&after=1204", "results": [...]}`
       parameters:
+      - $ref: '#/components/parameters/PaginateKeyset'
+      - $ref: '#/components/parameters/AfterCursor'
       - name: candidate
         in: query
         schema:
@@ -8772,7 +8834,32 @@ paths:
       tags:
       - Schedule
       summary: Listar agendamentos
+      description: |
+        **Novidade da versão 1.1.0 desta API (disponível a partir da versão 4.4.1.0 do SGP):** paginação por cursor (`paginate=keyset`, `after`, `until`) e total (`count`) em
+        cache na paginação por página. Quem não usar os parâmetros novos não percebe mudança.
+
+        Por padrão a lista é paginada como sempre foi. Para percorrer **todos** os registros (por exemplo, uma extração
+        completa), use a paginação por cursor: envie `paginate=keyset` e, a partir da segunda página, `after` com a chave
+        do último item recebido (ou siga o link `next` devolvido).
+
+        No modo `paginate=keyset` a resposta é um objeto `{"next": ..., "results": [...]}` em vez de uma lista, sem
+        contagem total. `next` traz a URL da próxima página e vem `null` na última. Os itens de `results` têm o mesmo
+        formato descrito abaixo, em ordem crescente de chave. `page_size` vale de 1 a 5000 (padrão 1000). Aplique os
+        demais filtros em todas as páginas.
+
+        Para extrair em paralelo, divida o espaço de chaves em faixas e percorra cada faixa de forma sequencial:
+        `after` abre a faixa (chaves maiores que o valor) e `until` a fecha (chaves menores que o valor). Em chaves
+        no formato UUID, `after=a&until=b` devolve todas as chaves que começam com `a`; as 16 faixas são
+        `after=0&until=1`, `after=1&until=2`, ..., `after=9&until=a`, `after=a&until=b`, ..., `after=e&until=f` e
+        `after=f` (sem `until`). O link `next` mantém `until`. Comece com poucos fluxos em paralelo (4 a 8).
+
+        Na paginação por página (`paginate=true`), o total (`count`) das páginas seguintes à primeira pode estar
+        até 10 minutos desatualizado; a primeira página sempre traz o total atual.
+
+        Exemplo (`page_size=2`): `{"next": "https://nomecliente.provafacilnaweb.com.br/nomecliente/api/v1/s/rest/schedule/?paginate=keyset&page_size=2&after=b9309fac-1ba0-11e3-bcff-22000a8a0ecd", "results": [...]}`
       parameters:
+      - $ref: '#/components/parameters/PaginateKeyset'
+      - $ref: '#/components/parameters/AfterCursor'
       - name: groupassessment
         in: query
         schema:
